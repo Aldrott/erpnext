@@ -78,12 +78,25 @@ function get_filters() {
 			fieldtype: "Check",
 			width: 100,
 		},
+		// Modified by pratik (#45)
 		{
-			fieldname: "group_party",
-			label: __("Group by Party"),
+			fieldname: "group_by",
+			label: __("Group by"),
+			fieldtype: "Select",
+			options: [
+				{ value: "none", label: __("Group by None") },
+				{ value: "party", label: __("Group by Party") },
+				{ value: "mode_of_payment", label: __("Group by Mode of Payment") }
+			],
+			width: 100,
+		},
+		{
+			fieldname: "summarize",
+			label: __("Summarize"),
 			fieldtype: "Check",
 			width: 100,
 		},
+		// End of modifications (#45)
 	];
 	return filters;
 }

@@ -16,6 +16,10 @@ class PaymentLedger:
 		self.columns, self.data = [], []
 		self.voucher_dict = OrderedDict()
 		self.voucher_amount = []
+		# Modified by pratik (#45)
+		# Store the mode of payment for each voucher_no in case of group by mode of payment
+		self.voucher_mop = dict()
+		# End of modifications (#45)
 		self.ple = qb.DocType("Payment Ledger Entry")
 
 	def init_voucher_dict(self):
@@ -23,10 +27,20 @@ class PaymentLedger:
 			# for each ple, using group_by_key to create a key and assign it to +/- list
 			for ple in self.voucher_amount:
 				group_by_key = None
-				if not self.filters.group_party:
-					group_by_key = (ple.against_voucher_type, ple.against_voucher_no, ple.party)
-				else:
+				# Modified by pratik (#45)
+				if self.filters.group_by == "party":
 					group_by_key = (ple.party_type, ple.party)
+				elif self.filters.group_by == "mode_of_payment":
+					if ple.voucher_type == "Payment Entry":
+						mop = frappe.get_value(ple.voucher_type, ple.voucher_no, "mode_of_payment")
+						# Store the mode of payment for each voucher_no to use it later in build_data method
+						self.voucher_mop[ple.voucher_no] = mop
+						group_by_key = (mop)
+					else:
+						group_by_key = (ple.against_voucher_type, ple.against_voucher_no, ple.party)
+				else:
+					group_by_key = (ple.against_voucher_type, ple.against_voucher_no, ple.party)
+				# End of modifications (#45)
 
 				target = None
 				if ple.amount > 0:
@@ -86,6 +100,22 @@ class PaymentLedger:
 				if self.filters.include_account_currency:
 					entry["amount_in_account_currency"] = total_in_account_currency
 
+				# Modified by pratik (#45)
+
+				display_entry = True
+
+				if self.filters.summarize:
+					if self.filters.group_by == "party":
+						entry["party_type"] = voucher_data[0].party_type
+						entry["party"] = voucher_data[0].party
+
+					elif self.filters.group_by == "mode_of_payment":
+						if voucher_data[0].voucher_type != "Payment Entry":
+							display_entry = False
+						else:
+							entry["mode_of_payment"] = self.voucher_mop[voucher_data[0].voucher_no]
+
+
 				voucher_data.append(entry)
 
 				# empty row
@@ -95,7 +125,13 @@ class PaymentLedger:
 						company=voucher_data[0].company,
 					)
 				)
-				self.data.extend(voucher_data)
+
+				if display_entry:
+					if self.filters.summarize:
+						self.data.extend(voucher_data[-2:])
+					else:
+						self.data.extend(voucher_data)
+				#End of modifications (#45)
 
 	def build_conditions(self):
 		self.conditions = []
