@@ -4762,6 +4762,10 @@ def update_child_qty_rate(
 		parent.update_prevdoc_status("submit")
 		parent.update_delivery_status()
 
+	# pratik: Amend-Sales-Invoice: Update the payment ledger entry
+	elif parent_doctype == "Sales Invoice":
+		parent.make_gl_entries(from_update_items=True)
+
 	elif parent_doctype == "Supplier Quotation":
 		parent.update_rfq_supplier_status(parent.docstatus.is_submitted(), rfqs_before_update)
 
