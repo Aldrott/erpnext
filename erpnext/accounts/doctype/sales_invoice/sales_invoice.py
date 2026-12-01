@@ -3097,10 +3097,10 @@ def check_if_return_invoice_linked_with_payment_entry(self):
 
 # Added by pratik (#42)
 def pre_cleanup(doc, method=None):
+	delete_gl_entries(doc)
 	delete_payment_entries(doc)
 	delete_delivery_notes(doc)
 	delete_amended_from_invoice(doc)
-	delete_gl_entries(doc)
 	frappe.db.commit()
 
 def post_cleanup(doc, method=None):

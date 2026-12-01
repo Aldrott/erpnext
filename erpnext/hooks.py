@@ -383,7 +383,8 @@ doc_events = {
 		"on_submit": [
 			"erpnext.regional.create_transaction_log",
 		],
-		"on_trash": "erpnext.regional.check_deletion_permission",
+		"on_trash": ["erpnext.regional.check_deletion_permission", 
+                     "erpnext.accounts.doctype.payment_entry.payment_entry.pre_cleanup"],
 	},
 	"Address": {
 		"validate": [
