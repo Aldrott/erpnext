@@ -3642,11 +3642,17 @@ def get_linked_bank_transactions(payment_entry: str) -> list:
 # Added by pratik (#42)
 def pre_cleanup(doc, method=None):
 	delete_gl_entries(doc)
+	delete_payment_ledger_entries(doc)
 	frappe.db.commit()
 
 def delete_gl_entries(doc):
 	gl_entries = frappe.get_all("GL Entry", filters={"voucher_type": "Payment Entry", "voucher_no": doc.name}, pluck="name")
 	for gl_entry in gl_entries:
 		frappe.delete_doc("GL Entry", gl_entry)
+
+def delete_payment_ledger_entries(doc):
+	ple_entries = frappe.get_all("Payment Ledger Entry", filters={"voucher_type": "Payment Entry", "voucher_no": doc.name}, pluck="name")
+	for ple_entry in ple_entries:
+		frappe.delete_doc("Payment Ledger Entry", ple_entry)
 # End of changes by pratik (#42)
 
