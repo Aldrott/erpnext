@@ -3099,6 +3099,8 @@ def check_if_return_invoice_linked_with_payment_entry(self):
 def pre_cleanup(doc, method=None):
 	delete_payment_entries(doc)
 	delete_delivery_notes(doc)
+	delete_amended_from_invoice(doc)
+	delete_gl_entries(doc)
 	frappe.db.commit()
 
 def post_cleanup(doc, method=None):
@@ -3127,6 +3129,15 @@ def delete_sales_orders(doc):
 		so_doc = frappe.get_doc("Sales Order", so_id)
 		so_doc.cancel()
 		frappe.delete_doc("Sales Order", so_doc.name)
+
+def delete_gl_entries(doc):
+	gl_entries = frappe.get_all("GL Entry", filters={"voucher_type": "Sales Invoice", "voucher_no": doc.name}, pluck="name")
+	for gl_entry in gl_entries:
+		frappe.delete_doc("GL Entry", gl_entry)
+
+def delete_amended_from_invoice(doc):
+	if doc.amended_from:
+		frappe.delete_doc("Sales Invoice", doc.amended_from)
 
 # End of changes by pratik (#42)
 
