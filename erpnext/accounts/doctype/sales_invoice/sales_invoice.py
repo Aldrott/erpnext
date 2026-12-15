@@ -2165,6 +2165,30 @@ def get_payment_references_for_si(sales_invoice_id):
 	return payment_references
 # End of changes by pratik (#42)
 
+# pratik: Amend-Sales-Invoice: Update Transaction Ledger to reflect new items
+@frappe.whitelist()
+def migrate_all_sales_invoices_to_sales_orders():
+
+	title = "Migrating Sales Invoices to Sales Order"
+	frappe.publish_progress(percent=1, title=title)
+	sales_invoice_ids_to_migrate = frappe.get_all("Sales Invoice", pluck="name")
+	sales_invoice_already_migrated = frappe.get_all("Sales Order", filters={"origin_sales_invoice": ["is", "set"]}, pluck="origin_sales_invoice")
+
+	for index, si in enumerate(sales_invoice_ids_to_migrate):
+		if si in sales_invoice_already_migrated:
+			continue
+	
+		if frappe.get_value("Sales Invoice", si, "docstatus") != 1:
+			continue
+
+		frappe.publish_progress(percent= max(1, index/len(sales_invoice_ids_to_migrate)/100), title=title, description = si)
+		sales_order = make_sales_order(si)
+		sales_order.save()
+		sales_order.submit()
+		print(sales_order.name)
+
+	frappe.publish_progress(percent=100, title=title, description="Done!")
+
 def get_total_in_party_account_currency(doc):
 	total_fieldname = "grand_total" if doc.disable_rounded_total else "rounded_total"
 	if doc.party_account_currency != doc.currency:
@@ -3171,7 +3195,7 @@ def make_sales_order(source_name, target_doc=None, ignore_permissions=False, arg
 
 	def set_missing_values(source, target):
 		target.transaction_date = source.posting_date
-		target.delivery_date = source.posting_date
+		# target.delivery_date = source.posting_date
 	
 
 	def update_item(source, target, source_parent):
@@ -3201,7 +3225,9 @@ def make_sales_order(source_name, target_doc=None, ignore_permissions=False, arg
 			"Sales Invoice": {
 				"doctype": "Sales Order",
 				"field_map": {
+					 # "source_fieldname": "target_fieldname" (for fields with different names
 					"party_account_currency": "party_account_currency",
+					"name": "origin_sales_invoice",
 					# "posting_date": "transaction_date",
 				},
 				"field_no_map": ["payment_terms_template"],

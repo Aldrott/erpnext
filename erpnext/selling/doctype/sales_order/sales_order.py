@@ -138,6 +138,7 @@ class SalesOrder(SellingController):
 		naming_series: DF.Literal["TRENDZ-ORD-.YYYY.-.{custom_bill_number}.-", "SAL-ORD-.YYYY.-"]
 		net_total: DF.Currency
 		order_type: DF.Literal["", "Sales", "Maintenance", "Shopping Cart"]
+		origin_sales_invoice: DF.Link | None
 		other_charges_calculation: DF.TextEditor | None
 		packed_items: DF.Table[PackedItem]
 		party_account_currency: DF.Link | None
@@ -436,6 +437,17 @@ class SalesOrder(SellingController):
 			if d.delivered_by_supplier and not d.supplier:
 				frappe.throw(_("Row #{0}: Set Supplier for item {1}").format(d.idx, d.item_code))
 
+	# pratik: Amend-Sales-Invoice: Update Sales Invoice with Sales Order ID(name) if required
+	def before_submit(self):
+		if self.origin_sales_invoice:
+			si_doc = frappe.get_doc("Sales Invoice", self.origin_sales_invoice)
+			si_doc.flags.ignore_validate_update_after_submit = True
+
+			for item in si_doc.get("items"):
+				item.sales_order = self.name
+
+			si_doc.save()
+			
 	def on_submit(self):
 		super().update_prevdoc_status()
 		self.check_credit_limit()
