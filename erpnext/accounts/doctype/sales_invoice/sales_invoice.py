@@ -2178,14 +2178,15 @@ def migrate_all_sales_invoices_to_sales_orders():
 		if si in sales_invoice_already_migrated:
 			continue
 	
-		if frappe.get_value("Sales Invoice", si, "docstatus") != 1:
+		if (frappe.get_value("Sales Invoice", si, "docstatus") != 1 
+			or frappe.get_value("Sales Invoice", si, "is_return") == 1):
 			continue
 
 		frappe.publish_progress(percent= max(1, index/len(sales_invoice_ids_to_migrate)/100), title=title, description = si)
 		sales_order = make_sales_order(si)
 		sales_order.save()
 		sales_order.submit()
-		print(sales_order.name)
+		print(si, ":", sales_order.name)
 
 	frappe.publish_progress(percent=100, title=title, description="Done!")
 
