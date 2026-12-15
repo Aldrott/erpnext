@@ -24,7 +24,10 @@
   "payment_request",
   "payment_request_outstanding",
   "advance_voucher_type",
-  "advance_voucher_no"
+  "advance_voucher_no",
+  "section_break_uuqt",
+  "posting_date",
+  "mode_of_payment"
  ],
  "fields": [
   {
@@ -169,12 +172,27 @@
    "label": "Advance Voucher No",
    "options": "advance_voucher_type",
    "read_only": 1
+  },
+  {
+   "fieldname": "section_break_uuqt",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date"
+  },
+  {
+   "fieldname": "mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Mode of Payment",
+   "options": "Mode of Payment"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-10-16 14:30:03.966528",
+ "modified": "2026-12-14 23:38:17.576935",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Entry Reference",

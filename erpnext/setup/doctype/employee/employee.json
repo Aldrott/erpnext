@@ -179,7 +179,8 @@
    "label": "Full Name",
    "oldfieldname": "employee_name",
    "oldfieldtype": "Data",
-   "read_only": 1
+   "read_only": 1,
+   "unique": 1
   },
   {
    "fieldname": "image",
@@ -823,7 +824,7 @@
  "image_field": "image",
  "is_tree": 1,
  "links": [],
- "modified": "2026-09-16 12:00:00.000000",
+ "modified": "2026-12-15 00:56:42.893485",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Employee",
@@ -908,6 +909,7 @@
  "row_format": "Dynamic",
  "search_fields": "employee_name",
  "show_name_in_global_search": 1,
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

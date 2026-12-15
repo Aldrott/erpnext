@@ -161,6 +161,7 @@ class SalesInvoice(SellingController):
 		plc_conversion_rate: DF.Float
 		po_date: DF.Date | None
 		po_no: DF.Data | None
+		poc: DF.Link | None
 		pos_profile: DF.Link | None
 		posting_date: DF.Date
 		posting_time: DF.Time | None
@@ -174,6 +175,7 @@ class SalesInvoice(SellingController):
 		rounded_total: DF.Currency
 		rounding_adjustment: DF.Currency
 		sales_partner: DF.Link | None
+		sales_person: DF.Link | None
 		sales_team: DF.Table[SalesTeam]
 		scan_barcode: DF.Data | None
 		select_print_heading: DF.Link | None
@@ -2159,7 +2161,7 @@ class SalesInvoice(SellingController):
 
 # Added by pratik (#42)
 def get_payment_references_for_si(sales_invoice_id):
-	payment_references = frappe.get_all("Payment Entry Reference", filters={"reference_name": sales_invoice_id}, fields=["reference_doctype", "reference_name", "due_date", "total_amount", "outstanding_amount", "allocated_amount", "account"], order_by="creation asc")
+	payment_references = frappe.get_all("Payment Entry Reference", filters={"reference_name": sales_invoice_id}, fields=["parent", "reference_doctype", "reference_name", "due_date", "total_amount", "outstanding_amount", "allocated_amount", "account", "mode_of_payment", "posting_date"], order_by="creation asc")
 	return payment_references
 # End of changes by pratik (#42)
 

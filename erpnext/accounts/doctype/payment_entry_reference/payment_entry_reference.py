@@ -23,6 +23,7 @@ class PaymentEntryReference(Document):
 		due_date: DF.Date | None
 		exchange_gain_loss: DF.Currency
 		exchange_rate: DF.Float
+		mode_of_payment: DF.Link | None
 		outstanding_amount: DF.Currency
 		parent: DF.Data
 		parentfield: DF.Data
@@ -31,6 +32,7 @@ class PaymentEntryReference(Document):
 		payment_term: DF.Link | None
 		payment_term_outstanding: DF.Float
 		payment_type: DF.Data | None
+		posting_date: DF.Date | None
 		reconcile_effect_on: DF.Date | None
 		reference_doctype: DF.Link
 		reference_name: DF.DynamicLink

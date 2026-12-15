@@ -32,13 +32,14 @@ class DeliveryNote(SellingController):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.types import DF
-		from erpnext.accounts.doctype.payment_entry_reference.payment_entry_reference import PaymentEntryReference
+		from erpnext.accounts.doctype.delivery_note_payment_reference.delivery_note_payment_reference import DeliveryNotePaymentReference
+		from erpnext.accounts.doctype.delivery_note_poc_reference.delivery_note_poc_reference import DeliveryNotePOCReference
 		from erpnext.accounts.doctype.pricing_rule_detail.pricing_rule_detail import PricingRuleDetail
 		from erpnext.accounts.doctype.sales_taxes_and_charges.sales_taxes_and_charges import SalesTaxesandCharges
 		from erpnext.selling.doctype.sales_team.sales_team import SalesTeam
 		from erpnext.stock.doctype.delivery_note_item.delivery_note_item import DeliveryNoteItem
 		from erpnext.stock.doctype.packed_item.packed_item import PackedItem
+		from frappe.types import DF
 
 		additional_discount_percentage: DF.Float
 		address_display: DF.SmallText | None
@@ -71,6 +72,7 @@ class DeliveryNote(SellingController):
 		customer_address: DF.Link | None
 		customer_group: DF.Link | None
 		customer_name: DF.Data | None
+		deal_team_references: DF.Table[DeliveryNotePOCReference]
 		disable_rounded_total: DF.Check
 		discount_amount: DF.Currency
 		dispatch_address: DF.SmallText | None
@@ -99,7 +101,7 @@ class DeliveryNote(SellingController):
 		net_total: DF.Currency
 		other_charges_calculation: DF.TextEditor | None
 		packed_items: DF.Table[PackedItem]
-		payment_entries: DF.Table[PaymentEntryReference]
+		payment_entries: DF.Table[DeliveryNotePaymentReference]
 		per_billed: DF.Percent
 		per_installed: DF.Percent
 		per_returned: DF.Percent
@@ -128,17 +130,7 @@ class DeliveryNote(SellingController):
 		shipping_address_name: DF.Link | None
 		shipping_rule: DF.Link | None
 		source: DF.Link | None
-		status: DF.Literal[
-			"",
-			"Draft",
-			"To Bill",
-			"Partially Billed",
-			"Completed",
-			"Return",
-			"Return Issued",
-			"Cancelled",
-			"Closed",
-		]
+		status: DF.Literal["", "Draft", "To Bill", "Partially Billed", "Completed", "Return", "Return Issued", "Cancelled", "Closed"]
 		tax_category: DF.Link | None
 		tax_id: DF.Data | None
 		taxes: DF.Table[SalesTaxesandCharges]
@@ -488,14 +480,55 @@ class DeliveryNote(SellingController):
 	def before_submit(self):
 		# Importing here to prevent circular imports
 		from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_payment_references_for_si
-
-		# Populate payment_entries table with values corresponding to Sales Invoice
+		
 		sales_invoice_ids = self.get_sales_invoice_ids()
-		# Add all Payment References for each Sales Invoice
+
+		
+		# Populate payment_entries table with values corresponding to Sales Invoice
+		payment_entries = []
+		deal_team_references = []
+		
+
 		for si in sales_invoice_ids:
+			# Add all Payment References for each Sales Invoice
 			payment_references = get_payment_references_for_si(si)
 			for pr in payment_references:
-				self.append("payment_entries", pr)
+				pr.posting_date = frappe.get_value("Payment Entry", pr.parent, "posting_date")
+				pr.mode_of_payment = frappe.get_value("Payment Entry", pr.parent, "mode_of_payment")
+				payment_entries.append(pr)
+
+			# Add all POC/Sales Person contact info
+			poc_ref = frappe.get_value("Sales Invoice", si, "poc")
+			sales_person_ref = frappe.get_value("Sales Invoice", si, "sales_person")
+
+			deal_team = {}
+
+			deal_team["reference_name"] = si
+
+			if poc_ref:
+				deal_team["poc"] = poc_ref
+				deal_team["poc_name"] = frappe.get_value("Employee", poc_ref, "employee_name")
+				deal_team["poc_contact"] = frappe.get_value("Employee", poc_ref, "cell_number")
+
+			if sales_person_ref:
+				deal_team["sales_person"] = sales_person_ref
+				deal_team["sales_person_name"] = frappe.get_value("Employee", sales_person_ref, "employee_name")
+				deal_team["sales_person_contact"] = frappe.get_value("Employee", sales_person_ref, "cell_number")
+
+			deal_team_references.append(deal_team)
+
+			
+		self.set("payment_entries", payment_entries)
+		self.set("deal_team_references", deal_team_references)
+
+		# Populate deal_team_references table
+		
+
+
+
+		
+
+
 	# End of changes by pratik (#40)
 
 	def on_submit(self):

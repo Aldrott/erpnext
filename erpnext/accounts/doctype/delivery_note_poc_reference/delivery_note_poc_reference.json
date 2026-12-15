@@ -1,0 +1,91 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-15 00:35:59.832730",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "reference_name",
+  "section_break_shap",
+  "poc",
+  "poc_name",
+  "poc_contact",
+  "column_break_rkih",
+  "sales_person",
+  "sales_person_name",
+  "sales_person_contact"
+ ],
+ "fields": [
+  {
+   "fieldname": "poc",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "POC",
+   "options": "Employee"
+  },
+  {
+   "fetch_from": "poc.employee_name",
+   "fieldname": "poc_name",
+   "fieldtype": "Data",
+   "label": "POC Name"
+  },
+  {
+   "fetch_from": "poc.cell_number",
+   "fieldname": "poc_contact",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "POC Contact"
+  },
+  {
+   "fieldname": "column_break_rkih",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sales Person",
+   "options": "Employee"
+  },
+  {
+   "fetch_from": "sales_person.employee_name",
+   "fieldname": "sales_person_name",
+   "fieldtype": "Data",
+   "label": "Sales Person Name"
+  },
+  {
+   "fetch_from": "sales_person.cell_number",
+   "fieldname": "sales_person_contact",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Sales Person Contact"
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sales Invoice",
+   "options": "Sales Invoice"
+  },
+  {
+   "fieldname": "section_break_shap",
+   "fieldtype": "Section Break"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-15 00:52:37.978743",
+ "modified_by": "Administrator",
+ "module": "Accounts",
+ "name": "Delivery Note POC Reference",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
