@@ -180,9 +180,7 @@
   "terms",
   "more_info_tab",
   "deal_team_section",
-  "poc",
-  "column_break_rsgj",
-  "sales_person",
+  "deal_team",
   "customer_po_details",
   "po_no",
   "column_break_23",
@@ -2210,20 +2208,10 @@
    "label": "Deal Team"
   },
   {
-   "fieldname": "poc",
-   "fieldtype": "Link",
-   "label": "POC",
-   "options": "Employee"
-  },
-  {
-   "fieldname": "column_break_rsgj",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "sales_person",
-   "fieldtype": "Link",
-   "label": "Sales Person",
-   "options": "Employee"
+   "fieldname": "deal_team",
+   "fieldtype": "Table",
+   "label": "Deal Team",
+   "options": "Deal Team Reference"
   }
  ],
  "grid_page_length": 50,
@@ -2237,7 +2225,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2026-12-15 23:04:26.472103",
+ "modified": "2026-12-21 16:29:28.542402",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",

@@ -5,7 +5,7 @@
 from frappe.model.document import Document
 
 
-class DeliveryNotePOCReference(Document):
+class DealTeamReference(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -14,15 +14,10 @@ class DeliveryNotePOCReference(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		employee: DF.Link
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		poc: DF.Link | None
-		poc_contact: DF.Data | None
-		poc_name: DF.Data | None
-		reference_name: DF.Link | None
-		sales_person: DF.Link | None
-		sales_person_contact: DF.Data | None
-		sales_person_name: DF.Data | None
+		role: DF.Literal["POC", "Sales Person"]
 	# end: auto-generated types
 	pass
