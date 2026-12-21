@@ -2164,10 +2164,12 @@ class SalesInvoice(SellingController):
 @frappe.whitelist()
 def migrate_all_sales_invoices_to_sales_orders():
 
-	title = "Migrating Sales Invoices to Sales Order"
+	title = "Migrating Sales Invoices to Sales Orders"
 	frappe.publish_progress(percent=1, title=title)
 	sales_invoice_ids_to_migrate = frappe.get_all("Sales Invoice", pluck="name")
 	sales_invoice_already_migrated = frappe.get_all("Sales Order", filters={"origin_sales_invoice": ["is", "set"]}, pluck="origin_sales_invoice")
+
+	total = len(sales_invoice_ids_to_migrate)
 
 	for index, si in enumerate(sales_invoice_ids_to_migrate):
 		if si in sales_invoice_already_migrated:
@@ -2176,12 +2178,14 @@ def migrate_all_sales_invoices_to_sales_orders():
 		if (frappe.get_value("Sales Invoice", si, "docstatus") != 1 
 			or frappe.get_value("Sales Invoice", si, "is_return") == 1):
 			continue
-
-		frappe.publish_progress(percent= max(1, index/len(sales_invoice_ids_to_migrate)/100), title=title, description = si)
+		
+		frappe.publish_progress(percent= max(1, 100*index/total),
+		                        title=title, 
+								description = f"({index+1}/{total}) {si}")
+		
 		sales_order = make_sales_order(si)
 		sales_order.save()
 		sales_order.submit()
-		print(si, ":", sales_order.name)
 
 	frappe.publish_progress(percent=100, title=title, description="Done!")
 
