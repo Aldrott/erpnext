@@ -32,8 +32,8 @@ class DeliveryNote(SellingController):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
+		from erpnext.accounts.doctype.delivery_note_deal_team_reference.delivery_note_deal_team_reference import DeliveryNoteDealTeamReference
 		from erpnext.accounts.doctype.delivery_note_payment_reference.delivery_note_payment_reference import DeliveryNotePaymentReference
-		from erpnext.accounts.doctype.delivery_note_poc_reference.delivery_note_poc_reference import DeliveryNotePOCReference
 		from erpnext.accounts.doctype.pricing_rule_detail.pricing_rule_detail import PricingRuleDetail
 		from erpnext.accounts.doctype.sales_taxes_and_charges.sales_taxes_and_charges import SalesTaxesandCharges
 		from erpnext.selling.doctype.sales_team.sales_team import SalesTeam
@@ -72,7 +72,7 @@ class DeliveryNote(SellingController):
 		customer_address: DF.Link | None
 		customer_group: DF.Link | None
 		customer_name: DF.Data | None
-		deal_team_references: DF.Table[DeliveryNotePOCReference]
+		deal_team_references: DF.Table[DeliveryNoteDealTeamReference]
 		disable_rounded_total: DF.Check
 		discount_amount: DF.Currency
 		dispatch_address: DF.SmallText | None
@@ -469,65 +469,71 @@ class DeliveryNote(SellingController):
 				d.projected_qty = flt(bin_data.projected_qty)
 
 	# Added by pratik (#40)
-	def get_sales_invoice_ids(self):
-			# Get all Sales Invoice IDs
-			sales_invoices = set()
-			for d in self.get("items"):
-				if d.against_sales_invoice:
-					sales_invoices.add(d.against_sales_invoice)
-			return sales_invoices
-	
-	def before_submit(self):
-		# Importing here to prevent circular imports
-		from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_payment_references_for_si
-		
-		sales_invoice_ids = self.get_sales_invoice_ids()
+	def get_sales_invoice_and_order_ids(self):
+		# Get all Sales Invoice IDs
+		sales_invoices = set()
+		for d in self.get("items"):
+			if d.against_sales_invoice:
+				sales_invoices.add(d.against_sales_invoice)
+			elif d.against_sales_order:
+				sales_invoices.add(d.against_sales_order)
+		return sales_invoices
 
-		
-		# Populate payment_entries table with values corresponding to Sales Invoice
+	@frappe.whitelist()
+	def fetch_payment_entries(self, sales_ids=None):
 		payment_entries = []
-		deal_team_references = []
-		
 
-		for si in sales_invoice_ids:
+		if sales_ids == None:
+			sales_ids = self.get_sales_invoice_and_order_ids()
+
+		for si in sales_ids:
 			# Add all Payment References for each Sales Invoice
-			payment_references = get_payment_references_for_si(si)
+			payment_references = get_payment_references(si)
 			for pr in payment_references:
 				pr.posting_date = frappe.get_value("Payment Entry", pr.parent, "posting_date")
 				pr.mode_of_payment = frappe.get_value("Payment Entry", pr.parent, "mode_of_payment")
 				payment_entries.append(pr)
 
-			# Add all POC/Sales Person contact info
-			poc_ref = frappe.get_value("Sales Invoice", si, "poc")
-			sales_person_ref = frappe.get_value("Sales Invoice", si, "sales_person")
-
-			deal_team = {}
-
-			deal_team["reference_name"] = si
-
-			if poc_ref:
-				deal_team["poc"] = poc_ref
-				deal_team["poc_name"] = frappe.get_value("Employee", poc_ref, "employee_name")
-				deal_team["poc_contact"] = frappe.get_value("Employee", poc_ref, "cell_number")
-
-			if sales_person_ref:
-				deal_team["sales_person"] = sales_person_ref
-				deal_team["sales_person_name"] = frappe.get_value("Employee", sales_person_ref, "employee_name")
-				deal_team["sales_person_contact"] = frappe.get_value("Employee", sales_person_ref, "cell_number")
-
-			deal_team_references.append(deal_team)
-
-			
 		self.set("payment_entries", payment_entries)
-		self.set("deal_team_references", deal_team_references)
 
-		# Populate deal_team_references table
+		if self.docstatus.is_submitted():
+			self.save()
+
+
+	@frappe.whitelist()
+	def fetch_deal_team_details(self, sales_ids=None):
+
+		deal_team = []
 		
+		if sales_ids == None:
+			sales_ids = self.get_sales_invoice_and_order_ids()
+
+		for si in sales_ids:
+
+			deal_team_references = get_deal_team_references(si)
+
+			for dtr in deal_team_references:
+				deal_team.append({
+					"reference_doctype": dtr.parenttype,
+					"reference_name": dtr.parent,
+					"employee": dtr.employee,
+					"employee_name": frappe.get_value("Employee", dtr.employee, "employee_name"),
+					"contact": frappe.get_value("Employee", dtr.employee, "cell_number"),
+					"role": dtr.role
+				})
+
+		self.set("deal_team_references", deal_team)
+
+		print("Bruh")
+
+		if self.docstatus.is_submitted():
+			self.save()
 
 
-
-		
-
+	# def before_submit(self):
+		# sales_ids = self.get_sales_invoice_and_order_ids()
+		# self.fetch_payment_entries(sales_ids=sales_ids)
+		# self.fetch_deal_team_details(sales_ids=sales_ids)
 
 	# End of changes by pratik (#40)
 
@@ -1531,3 +1537,13 @@ def make_inter_company_transaction(doctype, source_name, target_doc=None):
 	)
 
 	return doclist
+
+# Added by pratik (#42)
+def get_payment_references(sales_id):
+	payment_references = frappe.get_all("Payment Entry Reference", filters={"reference_name": sales_id}, fields=["parent", "reference_doctype", "reference_name", "due_date", "total_amount", "outstanding_amount", "allocated_amount", "account", "mode_of_payment", "posting_date"], order_by="creation asc")
+	return payment_references
+
+def get_deal_team_references(sales_id):
+	deal_team_references = frappe.get_all("Deal Team Reference", filters={"parent": sales_id}, fields=["parent", "parenttype", "employee", "role"], order_by="creation asc")
+	return deal_team_references
+# End of changes by pratik (#42)

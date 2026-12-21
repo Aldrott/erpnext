@@ -21,7 +21,8 @@ class DeliveryNotePaymentReference(Document):
 		parentfield: DF.Data
 		parenttype: DF.Data
 		posting_date: DF.Date
-		reference_name: DF.Link
+		reference_doctype: DF.Link
+		reference_name: DF.DynamicLink
 		total_amount: DF.Currency
 	# end: auto-generated types
 	pass
