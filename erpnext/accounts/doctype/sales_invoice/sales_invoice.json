@@ -1,7 +1,7 @@
 {
  "actions": [
   {
-   "action": "erpnext.accounts.doctype.sales_invoice.sales_invoice.migrate_all_sales_invoices_to_sales_orders",
+   "action": "erpnext.accounts.doctype.sales_invoice.sales_invoice.enqueue_sales_invoice_migration",
    "action_type": "Server Action",
    "label": "Migrate All"
   }

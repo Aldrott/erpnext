@@ -2162,14 +2162,24 @@ class SalesInvoice(SellingController):
 
 # pratik: Amend-Sales-Invoice: Update Transaction Ledger to reflect new items
 @frappe.whitelist()
-def migrate_all_sales_invoices_to_sales_orders():
+def enqueue_sales_invoice_migration():
 
+	frappe.enqueue(migrate_all_sales_invoices_to_sales_orders,
+	               queue="long",
+				   timeout=14400, # 4 hours
+				   job_name="Migrate Sales Invoices to Sales Orders")
+	
+	frappe.msgprint(title="Job Enqueued",
+	                description="Sales Invoices will be migrated to Sales Orders in the background")
+
+
+def migrate_all_sales_invoices_to_sales_orders():
 	title = "Migrating Sales Invoices to Sales Orders"
-	frappe.publish_progress(percent=1, title=title)
+	# frappe.publish_progress(percent=1, title=title)
 	sales_invoice_ids_to_migrate = frappe.get_all("Sales Invoice", pluck="name")
 	sales_invoice_already_migrated = frappe.get_all("Sales Order", filters={"origin_sales_invoice": ["is", "set"]}, pluck="origin_sales_invoice")
 
-	total = len(sales_invoice_ids_to_migrate)
+	# total = len(sales_invoice_ids_to_migrate)
 
 	for index, si in enumerate(sales_invoice_ids_to_migrate):
 		if si in sales_invoice_already_migrated:
@@ -2179,15 +2189,15 @@ def migrate_all_sales_invoices_to_sales_orders():
 			or frappe.get_value("Sales Invoice", si, "is_return") == 1):
 			continue
 		
-		frappe.publish_progress(percent= max(1, 100*index/total),
-		                        title=title, 
-								description = f"({index+1}/{total}) {si}")
+		# frappe.publish_progress(percent= max(1, 100*index/total),
+		#                         title=title, 
+		# 						description = f"({index+1}/{total}) {si}")
 		
 		sales_order = make_sales_order(si)
 		sales_order.save()
 		sales_order.submit()
 
-	frappe.publish_progress(percent=100, title=title, description="Done!")
+	# frappe.publish_progress(percent=100, title=title, description="Done!")
 
 def get_total_in_party_account_currency(doc):
 	total_fieldname = "grand_total" if doc.disable_rounded_total else "rounded_total"
