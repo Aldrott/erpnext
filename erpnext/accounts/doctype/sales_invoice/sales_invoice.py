@@ -2170,7 +2170,7 @@ def enqueue_sales_invoice_migration():
 				   job_name="Migrate Sales Invoices to Sales Orders")
 	
 	frappe.msgprint(title="Job Enqueued",
-	                description="Sales Invoices will be migrated to Sales Orders in the background")
+	                msg="Sales Invoices will be migrated to Sales Orders in the background")
 
 
 def migrate_all_sales_invoices_to_sales_orders():
