@@ -43,28 +43,34 @@ def get_columns() -> list[dict]:
             "fieldname": "sales_invoice",
             "fieldtype": "Link",
             "options": "Sales Invoice",
-            "width": 150,
+            "width": 100,
+        },
+        {
+            "label": _("Bill Number"),
+            "fieldname": "custom_bill_number",
+            "fieldtype": "Data",
+            "width": 75,
         },
         {
             "label": _("Customer"),
             "fieldname": "customer",
             "fieldtype": "Link",
             "options": "Customer",
-            "width": 200,
+            "width": 175,
         },
         {
             "label": _("% Delivered"),
             "fieldname": "per_delivered",
             "fieldtype": "Float",
             "precision": 2,
-            "width": 100,
+            "width": 75,
         },
         {
             "label": _("% Paid"),
             "fieldname": "per_paid",
             "fieldtype": "Float",
             "precision": 2,
-            "width": 100,
+            "width": 75,
         },
         {
             "label": _("Grand Total"),
@@ -98,7 +104,7 @@ def get_data(filters: dict | None = None) -> list[list]:
             "origin_sales_invoice": ["is", "set"],
             # "per_delivered": [">", "0"]
         },
-        fields={"origin_sales_invoice", "per_delivered"},
+        fields=["origin_sales_invoice", "custom_bill_number", "per_delivered"],
     )
 
     for si_data in sales_invoice_data:
@@ -137,6 +143,7 @@ def get_data(filters: dict | None = None) -> list[list]:
                 si.posting_date,
                 si.due_date,
                 si_data.origin_sales_invoice,
+                si_data.custom_bill_number,
                 si.customer,
                 si_data.per_delivered,
                 per_paid,
@@ -157,12 +164,12 @@ def get_data(filters: dict | None = None) -> list[list]:
             None,
             None,
             None,
+            None,
             cust_totals[c]["grand_total"],
             cust_totals[c]["paid_amount"],
             cust_totals[c]["outstanding_amount"],
         ])
-        data.append([None, None, None, None, None, None, None, None, None])
-
-    print(cust_data)
+        # Empty Row
+        data.append([None, None, None, None, None, None, None, None, None, None])
 
     return data

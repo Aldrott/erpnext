@@ -89,6 +89,7 @@ class DeliveryNote(SellingController):
 		installation_status: DF.Literal[None]
 		instructions: DF.Text | None
 		inter_company_reference: DF.Link | None
+		invoice_date: DF.Date | None
 		is_internal_customer: DF.Check
 		is_return: DF.Check
 		issue_credit_note: DF.Check

@@ -2413,7 +2413,15 @@ def make_delivery_note(source_name, target_doc=None):
 		"Sales Invoice",
 		source_name,
 		{
-			"Sales Invoice": {"doctype": "Delivery Note", "validation": {"docstatus": ["=", 1]}},
+			# pratik (#68) : Add invoice_date to Delivery Note
+			"Sales Invoice": {
+							"doctype": "Delivery Note",
+							"validation": {"docstatus": ["=", 1]},
+							"field_map": {
+								# "source_fieldname": "target_fieldname"
+								"posting_date": "invoice_date",
+							},
+			},
 			"Sales Invoice Item": {
 				"doctype": "Delivery Note Item",
 				"field_map": {
@@ -2424,6 +2432,7 @@ def make_delivery_note(source_name, target_doc=None):
 					"so_detail": "so_detail",
 					"cost_center": "cost_center",
 				},
+				
 				"postprocess": update_item,
 				"condition": lambda doc: (
 					doc.delivered_by_supplier != 1 and not doc.dn_detail and doc.qty - doc.delivered_qty > 0
