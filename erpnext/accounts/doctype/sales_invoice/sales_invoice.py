@@ -448,6 +448,23 @@ class SalesInvoice(SellingController):
 	def before_submit(self):
 		self.add_remarks()
 
+		# pratik (#68) : Create a Sales Order when a Sales Invoice is created
+		so_doc = frappe.get_all("Sales Order", filters={"origin_sales_invoice": self.name})
+
+		if not so_doc:
+			sales_order = make_sales_order(self.name)
+			sales_order.save() 
+			sales_order.submit()
+
+			so_items = sales_order.get("items")
+
+			# Update all current items with the newly created sales_order
+			for index, item in enumerate(self.get("items")):
+				item.sales_order = sales_order.name
+				item.so_detail = so_items[index].name
+
+		# End of pratik (#68)
+
 	def on_submit(self):
 		self.validate_pos_paid_amount()
 
@@ -2170,11 +2187,11 @@ def enqueue_sales_invoice_migration():
 				   job_name="Migrate Sales Invoices to Sales Orders")
 	
 	frappe.msgprint(title="Job Enqueued",
-	                msg="Sales Invoices will be migrated to Sales Orders in the background")
+	                msg="Sales Invoices will be migrated to Sales Orders in the background.")
 
 
 def migrate_all_sales_invoices_to_sales_orders():
-	title = "Migrating Sales Invoices to Sales Orders"
+	# title = "Migrating Sales Invoices to Sales Orders"
 	# frappe.publish_progress(percent=1, title=title)
 	sales_invoice_ids_to_migrate = frappe.get_all("Sales Invoice", pluck="name")
 	sales_invoice_already_migrated = frappe.get_all("Sales Order", filters={"origin_sales_invoice": ["is", "set"]}, pluck="origin_sales_invoice")
@@ -3183,7 +3200,7 @@ def delete_amended_from_invoice(doc):
 
 # End of changes by pratik (#42)
 
-# Added by pratik
+# Added by pratik : Make Sales Order from Sales Invoice
 @frappe.whitelist()
 def make_sales_order(source_name, target_doc=None, ignore_permissions=False, args=None):
 	if args is None:
@@ -3205,28 +3222,20 @@ def make_sales_order(source_name, target_doc=None, ignore_permissions=False, arg
 
 	def set_missing_values(source, target):
 		target.transaction_date = source.posting_date
+		target.per_billed = 100
 		# target.delivery_date = source.posting_date
-	
 
 	def update_item(source, target, source_parent):
-		def get_billed_qty(so_item_name):
-			from frappe.query_builder.functions import Sum
-
-			table = frappe.qb.DocType("Sales Order Item")
-			query = (
-				frappe.qb.from_(table)
-				.select(Sum(table.qty).as_("qty"))
-				.where((table.docstatus == 1) & (table.so_detail == so_item_name))
-			)
-			return query.run(pluck="qty")[0] or 0
-
 		target.delivery_date = source_parent.posting_date
-		source.sales_order = target.name
 
-	def select_item(d):
-		filtered_items = args.get("filtered_children", [])
-		child_filter = d.name in filtered_items if filtered_items else True
-		return child_filter
+		# Check for Delivery Note
+		# delivery_notes = frappe.get_all("Delivery Note", filters={"status": "Completed", "against_sales_invoice": source.name }, pluck="name")
+
+
+	# def select_item(d):
+	# 	filtered_items = args.get("filtered_children", [])
+	# 	child_filter = d.name in filtered_items if filtered_items else True
+	# 	return child_filter
 
 	doclist = get_mapped_doc(
 		"Sales Invoice",

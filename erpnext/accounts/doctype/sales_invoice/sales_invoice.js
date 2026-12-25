@@ -99,11 +99,12 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 			this.frm.page.set_inner_btn_group_as_primary(__("Create"));
 		}
 
-		// sales order
-		if (flt(doc.per_billed) < 100 && frappe.model.can_create("Sales Order")) {
-			this.frm.add_custom_button(__("Sales Order"), () => this.make_sales_order(), __("Create"));
-		}
+		// pratik : Make Sales Order from Sales Invoice
+		// if (flt(doc.per_billed) < 100 && frappe.model.can_create("Sales Order")) {
+		// 	this.frm.add_custom_button(__("Sales Order"), () => this.make_sales_order(), __("Create"));
+		// }
 
+		// pratik : Amend-Sales-Invoice : Allow adding items after submission
 		this.frm.add_custom_button(__("Update Items"), () => {
 			erpnext.utils.update_child_items({
 				frm: this.frm,
@@ -112,6 +113,7 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 				cannot_add_row: false,
 			});
 		});
+		// End of praitk
 
 		if (doc.docstatus == 1 && !doc.is_return) {
 			var is_delivered_by_supplier = false;
@@ -255,12 +257,13 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 		});
 	}
 
-	make_sales_order() {
-		frappe.model.open_mapped_doc({
-			method: "erpnext.accounts.doctype.sales_invoice.sales_invoice.make_sales_order",
-			frm: this.frm,
-		});
-	}
+	// pratik : Make Sales Order from Sales Invoice
+	// make_sales_order() {
+	// 	frappe.model.open_mapped_doc({
+	// 		method: "erpnext.accounts.doctype.sales_invoice.sales_invoice.make_sales_order",
+	// 		frm: this.frm,
+	// 	});
+	// }
 
 	on_submit(doc, dt, dn) {
 		var me = this;
@@ -1252,7 +1255,7 @@ var select_loyalty_program = function (frm, loyalty_programs) {
 				fieldname: "loyalty_program",
 				value: dialog.get_value("loyalty_program"),
 			},
-			callback: function (r) { },
+			callback: function (r) {},
 		});
 	});
 

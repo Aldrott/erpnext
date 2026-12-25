@@ -422,7 +422,10 @@ class SalesOrder(SellingController):
 			prevdoc,
 		)
 		if enq:
-			frappe.db.sql("update `tabOpportunity` set status = %s where name=%s", (flag, enq[0][0]))
+			frappe.db.sql(
+				"update `tabOpportunity` set status = %s where name=%s",
+				(flag, enq[0][0]),
+			)
 
 	def update_prevdoc_status(self, flag=None):
 		for quotation in set(d.prevdoc_docname for d in self.get("items")):
@@ -437,19 +440,23 @@ class SalesOrder(SellingController):
 	def validate_drop_ship(self):
 		for d in self.get("items"):
 			if d.delivered_by_supplier and not d.supplier:
-				frappe.throw(_("Row #{0}: Set Supplier for item {1}").format(d.idx, d.item_code))
+				frappe.throw(
+					_("Row #{0}: Set Supplier for item {1}").format(d.idx, d.item_code)
+				)
 
-	# pratik: Amend-Sales-Invoice: Update Sales Invoice with Sales Order ID(name) if required
-	def before_submit(self):
-		if self.origin_sales_invoice:
-			si_doc = frappe.get_doc("Sales Invoice", self.origin_sales_invoice)
-			si_doc.flags.ignore_validate_update_after_submit = True
+	# pratik (#68) : Update Sales Invoice with Sales Order ID (name) if required
+	# def before_submit(self):
+	# 	# Check if the sales_invoice is submitted
+	# 	if (self.origin_sales_invoice and 
+	# 	    frappe.db.get_value("Sales Invoice", self.origin_sales_invoice, "docstatus") == 1):
+	# 		# Set the sales_order field for all Sales Invoice items
+	# 		frappe.db.set_value(
+	# 			"Sales Invoice Item",
+	# 			{"parent": self.origin_sales_invoice},
+	# 			"sales_order",
+	# 			self.name,
+	# 		)
 
-			for item in si_doc.get("items"):
-				item.sales_order = self.name
-
-			si_doc.save()
-			
 	def on_submit(self):
 		super().update_prevdoc_status()
 		self.check_credit_limit()

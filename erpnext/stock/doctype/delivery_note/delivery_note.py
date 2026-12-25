@@ -68,6 +68,7 @@ class DeliveryNote(SellingController):
 		conversion_rate: DF.Float
 		cost_center: DF.Link | None
 		currency: DF.Link
+		custom_bill_number: DF.Data | None
 		customer: DF.Link
 		customer_address: DF.Link | None
 		customer_group: DF.Link | None
@@ -496,7 +497,7 @@ class DeliveryNote(SellingController):
 
 		self.set("payment_entries", payment_entries)
 
-		if self.docstatus.is_submitted():
+		if not sales_ids and self.docstatus.is_submitted():
 			self.save()
 
 
@@ -524,16 +525,14 @@ class DeliveryNote(SellingController):
 
 		self.set("deal_team_references", deal_team)
 
-		print("Bruh")
-
-		if self.docstatus.is_submitted():
+		if not sales_ids and self.docstatus.is_submitted():
 			self.save()
 
 
-	# def before_submit(self):
-		# sales_ids = self.get_sales_invoice_and_order_ids()
-		# self.fetch_payment_entries(sales_ids=sales_ids)
-		# self.fetch_deal_team_details(sales_ids=sales_ids)
+	def before_submit(self):
+		sales_ids = self.get_sales_invoice_and_order_ids()
+		self.fetch_payment_entries(sales_ids=sales_ids)
+		self.fetch_deal_team_details(sales_ids=sales_ids)
 
 	# End of changes by pratik (#40)
 

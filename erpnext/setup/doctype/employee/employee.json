@@ -229,24 +229,21 @@
    "label": "Gender",
    "oldfieldname": "gender",
    "oldfieldtype": "Select",
-   "options": "Gender",
-   "reqd": 1
+   "options": "Gender"
   },
   {
    "fieldname": "date_of_birth",
    "fieldtype": "Date",
    "label": "Date of Birth",
    "oldfieldname": "date_of_birth",
-   "oldfieldtype": "Date",
-   "reqd": 1
+   "oldfieldtype": "Date"
   },
   {
    "fieldname": "date_of_joining",
    "fieldtype": "Date",
    "label": "Date of Joining",
    "oldfieldname": "date_of_joining",
-   "oldfieldtype": "Date",
-   "reqd": 1
+   "oldfieldtype": "Date"
   },
   {
    "allow_in_quick_entry": 1,
@@ -432,6 +429,7 @@
    "label": "Address & Contacts"
   },
   {
+   "allow_in_quick_entry": 1,
    "fieldname": "cell_number",
    "fieldtype": "Data",
    "label": "Mobile",
@@ -824,7 +822,7 @@
  "image_field": "image",
  "is_tree": 1,
  "links": [],
- "modified": "2026-12-15 00:56:42.893485",
+ "modified": "2026-12-25 15:00:33.086259",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Employee",
@@ -906,6 +904,7 @@
    "select": 1
   }
  ],
+ "quick_entry": 1,
  "row_format": "Dynamic",
  "search_fields": "employee_name",
  "show_name_in_global_search": 1,

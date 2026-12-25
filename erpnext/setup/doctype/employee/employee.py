@@ -50,9 +50,9 @@ class Employee(NestedSet):
 		ctc: DF.Currency
 		current_accommodation_type: DF.Literal["", "Rented", "Owned"]
 		current_address: DF.SmallText | None
-		date_of_birth: DF.Date
+		date_of_birth: DF.Date | None
 		date_of_issue: DF.Date | None
-		date_of_joining: DF.Date
+		date_of_joining: DF.Date | None
 		date_of_retirement: DF.Date | None
 		department: DF.Link | None
 		designation: DF.Link | None
@@ -67,7 +67,7 @@ class Employee(NestedSet):
 		feedback: DF.SmallText | None
 		final_confirmation_date: DF.Date | None
 		first_name: DF.Data
-		gender: DF.Link
+		gender: DF.Link | None
 		health_details: DF.SmallText | None
 		held_on: DF.Date | None
 		holiday_list: DF.Link | None

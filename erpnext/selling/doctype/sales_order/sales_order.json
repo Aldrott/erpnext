@@ -1689,7 +1689,8 @@
    "fieldname": "origin_sales_invoice",
    "fieldtype": "Link",
    "label": "Origin Sales Invoice",
-   "options": "Sales Invoice"
+   "options": "Sales Invoice",
+   "read_only": 1
   },
   {
    "fieldname": "deal_team_section",
@@ -1707,7 +1708,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-21 16:30:50.555777",
+ "modified": "2026-12-25 14:03:50.407208",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",
