@@ -122,7 +122,10 @@ def get_data(filters: dict | None = None) -> list[list]:
         )
 
         paid_amount = si.grand_total - si.outstanding_amount
-        per_paid = 100 * paid_amount / si.grand_total
+        if si.grand_total == 0:
+            per_paid = 0
+        else:
+            per_paid = 100 * paid_amount / si.grand_total
 
         if si.customer not in cust_totals:
             cust_totals[si.customer] = {
